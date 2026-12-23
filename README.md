@@ -27,6 +27,7 @@
   - [3. Frontend Setup (React + Vite)](#3-frontend-setup-react--vite)
 - [Quick Login Cheatsheet (Demo Accounts)](#quick-login-cheatsheet-demo-accounts)
 - [Deploying to Render](#deploying-to-render)
+- [Running via Docker (GHCR)](#running-via-docker-ghcr)
 - [REST API Overview](#rest-api-overview)
 - [Project Directory Structure](#project-directory-structure)
 - [Running Tests](#running-tests)
@@ -281,6 +282,44 @@ AwardHub includes a production multi-stage [`Dockerfile`](Dockerfile) (which bun
 - **Cold starts**: Free Render Web Services sleep after 15 minutes of inactivity; the first request takes ~30–50 seconds to wake up.
 - **Database persistence**: Render's free PostgreSQL expires after 30 days. You can recreate it via Blueprint or point the service to any external PostgreSQL provider (e.g., Neon or Supabase) by updating `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, and `PGSSLMODE=require`.
 - **File uploads**: Uploaded nominee documents are stored on ephemeral container disk (`/tmp/awardhub-uploads`) and reset on redeploy/restart.
+
+---
+
+## Running via Docker (GHCR)
+
+A prebuilt container image (bundling both the Spring Boot backend and React frontend) is automatically published to **GitHub Container Registry (GHCR)** on every push to `main` via [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml):
+
+```text
+ghcr.io/sayurupabasara/awardhub:latest
+```
+
+### Option 1: Full Stack with Docker Compose (Recommended)
+
+Starts both PostgreSQL 16 and AwardHub with automatic demo data seeding (`password123` for all 9 demo roles):
+
+```bash
+docker compose up
+```
+
+Then open **`http://localhost:8080`**.
+
+### Option 2: Standalone `docker run` (Bring Your Own PostgreSQL)
+
+If you already have a PostgreSQL database running locally or in the cloud:
+
+```bash
+docker run --rm -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=postgres \
+  -e PGHOST=host.docker.internal \
+  -e PGPORT=5432 \
+  -e PGDATABASE=awardhub \
+  -e PGUSER=postgres \
+  -e PGPASSWORD=your_password \
+  -e PGSSLMODE=disable \
+  -e APP_SEED_ENABLED=true \
+  -e JWT_SECRET=replace_with_a_strong_256_bit_secret_key \
+  ghcr.io/sayurupabasara/awardhub:latest
+```
 
 ---
 

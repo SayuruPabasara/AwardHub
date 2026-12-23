@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: awardhub-postgres
+    environment:
+      POSTGRES_DB: awardhub
+      POSTGRES_USER: awardhub
+      POSTGRES_PASSWORD: awardhub_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - awardhub_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U awardhub -d awardhub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ghcr.io/sayurupabasara/awardhub:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: awardhub-app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      PORT: 8080
+      PGHOST: db
+      PGPORT: 5432
+      PGDATABASE: awardhub
+      PGUSER: awardhub
+      PGPASSWORD: awardhub_dev_password
+      PGSSLMODE: disable
+      APP_SEED_ENABLED: "true"
+      UPLOAD_DIR: /tmp/awardhub-uploads
+      JWT_SECRET: local_docker_demo_secret_key_change_in_production_256bits
+
+volumes:
+  awardhub_pgdata:
+

@@ -37,8 +37,8 @@ RUN mkdir -p /tmp/awardhub-uploads
 
 COPY --from=backend-build /app/target/*.jar app.jar
 
-# Render injects PORT dynamically (default 10000)
-EXPOSE 10000
+# Expose 8080 for local Docker runs and 10000 for Render's default PORT
+EXPOSE 8080 10000
 
 # Tune JVM heap for Render's 512 MB free-tier container
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom"
