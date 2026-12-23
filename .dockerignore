@@ -1,0 +1,21 @@
+# Git & IDE metadata
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+*.iml
+
+# Build outputs
+target/
+awardhub-frontend/node_modules/
+awardhub-frontend/dist/
+
+# Local uploads & logs
+uploads/
+*.log
+
+# Local documentation & MSSQL-only scripts
+README.md
+seed_data_comprehensive.sql
+

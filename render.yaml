@@ -1,0 +1,44 @@
+databases:
+  - name: awardhub-db
+    databaseName: awardhub
+    user: awardhub
+    plan: free
+
+services:
+  - type: web
+    name: awardhub
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: APP_SEED_ENABLED
+        value: "true"
+      - key: UPLOAD_DIR
+        value: /tmp/awardhub-uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PGHOST
+        fromDatabase:
+          name: awardhub-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: awardhub-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: awardhub-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: awardhub-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: awardhub-db
+          property: password
+      - key: PGSSLMODE
+        value: prefer
+

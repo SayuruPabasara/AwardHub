@@ -5,8 +5,10 @@
 ![Spring Security](https://img.shields.io/badge/Spring_Security-JWT-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
 ![MS SQL Server](https://img.shields.io/badge/MS_SQL_Server-2022-CC2927?style=for-the-badge&logo=microsoft-sql-server&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![Vite](https://img.shields.io/badge/Vite-5.4-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Render](https://img.shields.io/badge/Deploy-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
 
 **AwardHub** is an end-to-end, role-based web application for managing award events, categories, candidate nominations, nominee portfolios & document verification, public voting, multi-criterion judge evaluations, and real-time reporting & analytics.
 
@@ -24,6 +26,7 @@
   - [2. Backend Setup (Spring Boot)](#2-backend-setup-spring-boot)
   - [3. Frontend Setup (React + Vite)](#3-frontend-setup-react--vite)
 - [Quick Login Cheatsheet (Demo Accounts)](#quick-login-cheatsheet-demo-accounts)
+- [Deploying to Render](#deploying-to-render)
 - [REST API Overview](#rest-api-overview)
 - [Project Directory Structure](#project-directory-structure)
 - [Running Tests](#running-tests)
@@ -257,6 +260,27 @@ After running [`seed_data_comprehensive.sql`](seed_data_comprehensive.sql), use 
 | **Judge (`JUDGE`)** | `dr_miller` | `password123` | `ACTIVE` |
 | **Nominee (`NOMINEE`)** | `nominee_alex` | `password123` | `ACTIVE` |
 | **Voter (`VOTER`)** | `voter_sarah` | `password123` | `ACTIVE` |
+
+---
+
+## Deploying to Render
+
+AwardHub includes a production multi-stage [`Dockerfile`](Dockerfile) (which bundles the React/Vite SPA directly into the Spring Boot JAR) and a [`render.yaml`](render.yaml) Blueprint that provisions both the Docker Web Service and a Render Managed PostgreSQL database automatically.
+
+### One-Click Blueprint Deployment
+
+1. Push this repository to GitHub (`main` branch).
+2. Open the [Render Dashboard](https://dashboard.render.com/), click **New + → Blueprint**, and select this repository.
+3. Render automatically reads [`render.yaml`](render.yaml) and provisions:
+   - **`awardhub-db`**: Free Render Managed PostgreSQL database.
+   - **`awardhub`**: Free Docker Web Service running Spring Boot with `SPRING_PROFILES_ACTIVE=postgres`, auto-generated `JWT_SECRET`, and health checks at `/api/health`.
+4. On first startup, `DemoDataSeeder` detects an empty database and automatically seeds all 9 demo role accounts (password: `password123`) and sample data from [`src/main/resources/db/seed_data_postgres.sql`](src/main/resources/db/seed_data_postgres.sql).
+
+### Free-Tier Notes
+
+- **Cold starts**: Free Render Web Services sleep after 15 minutes of inactivity; the first request takes ~30–50 seconds to wake up.
+- **Database persistence**: Render's free PostgreSQL expires after 30 days. You can recreate it via Blueprint or point the service to any external PostgreSQL provider (e.g., Neon or Supabase) by updating `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, and `PGSSLMODE=require`.
+- **File uploads**: Uploaded nominee documents are stored on ephemeral container disk (`/tmp/awardhub-uploads`) and reset on redeploy/restart.
 
 ---
 

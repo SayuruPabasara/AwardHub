@@ -1,4 +1,5 @@
 import api from './client';
+import { API_BASE } from '../utils/constants';
 
 export const profilesApi = {
   getMyProfile: () => api.get('/profile/nominee/me'),
@@ -21,7 +22,7 @@ export const profilesApi = {
   downloadDocument: async (documentId, fileName) => {
     const token = localStorage.getItem('awardhub_token');
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    const res = await fetch(`/api/profile/nominee/me/documents/${documentId}/download`, { headers });
+    const res = await fetch(`${API_BASE}/profile/nominee/me/documents/${documentId}/download`, { headers });
     if (!res.ok) throw new Error('Failed to download document');
     const blob = await res.blob();
     const url = window.URL.createObjectURL(blob);
